@@ -26,15 +26,21 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Check preinstalled Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          test -d "$ANDROID_HOME/platforms" || {
+            echo "Android SDK platforms directory is missing"
+            exit 1
+          }
+          ls "$ANDROID_HOME/platforms"
 
       - name: Build APK
         run: |
           unzip -q NOCTURNE_MUSIC_Android_MVP.zip -d project
           PROJECT_DIR="$(dirname "$(find project -name settings.gradle.kts -print -quit)")"
-          if [ ! -f "$PROJECT_DIR/settings.gradle.kts" ]; then
-            echo "Gradle project not found"
+          if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/settings.gradle.kts" ]; then
+            echo "Gradle project not found inside the ZIP"
             exit 1
           fi
           cd "$PROJECT_DIR"
